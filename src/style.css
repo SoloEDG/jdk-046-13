@@ -100,3 +100,105 @@ button.primary:hover:not(:disabled) { background: #bdffda; }
   .range-grid { column-gap: 12px; }
 }
 
+/* ===== 热控与损伤（feature: thermal） ===== */
+.temp-hot { color: #f08a7a !important; }
+.temp-cool { color: #86d7ae; }
+.hot { color: #f08a7a !important; }
+.cool { color: #86d7ae; }
+.legend-shadow { width: 12px !important; height: 8px !important; border-radius: 2px; background: rgba(126, 168, 232, .35); border: 1px solid rgba(126, 168, 232, .6); }
+.cooling-row { margin-top: 8px; }
+.cooling-row .range-field { margin-bottom: 2px; }
+.field-hint { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: #8fa8a2; }
+.charge-metric { font-size: 11px !important; color: #a9c7bd; }
+.thermal-chart { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
+.thermal-chart.seekable { cursor: crosshair; touch-action: none; }
+.chart-label { fill: #93aaa4; font-size: 11px; font-family: inherit; font-variant-numeric: tabular-nums; }
+.danger-label { fill: #e99d8e; font-weight: 600; }
+.thermal-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px; }
+.thermal-summary > div { display: grid; gap: 2px; background: #1c2528; border: 1px solid #30403d; border-radius: 5px; padding: 6px 7px; min-width: 0; }
+.thermal-summary span { font-size: 10px; color: #9fb2b0; white-space: nowrap; }
+.thermal-summary strong { font-size: 13px; white-space: nowrap; }
+.thermal-settle { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #b0c2bd; padding: 7px 9px; margin: 6px 0; background: #1c2528; border-left: 2px solid #86d7ae; border-radius: 4px; }
+.thermal-settle svg { color: #86d7ae; flex-shrink: 0; }
+.thermal-settle strong { margin-left: auto; font-size: 14px; color: #a3e3c4; font-variant-numeric: tabular-nums; }
+.thermal-warn { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #f0b0a4; background: rgba(233, 157, 142, .1); border: 1px solid rgba(233, 157, 142, .35); border-radius: 5px; padding: 6px 8px; margin-bottom: 6px; }
+.charge-line { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; line-height: 1.5; color: #a9c7bd; padding: 5px 0; border-bottom: 1px dashed #30403d; }
+.charge-line svg { color: #e9b868; margin-top: 2px; flex-shrink: 0; }
+.charge-line strong { color: #e3edef; }
+.tradeoff { margin-top: 8px; }
+.tradeoff-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #b0c2bd; margin-bottom: 5px; }
+.tradeoff-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.tradeoff-table th { color: #8fa8a2; font-weight: 500; text-align: right; padding: 3px 4px; border-bottom: 1px solid #30403d; }
+.tradeoff-table th:first-child, .tradeoff-table td:first-child { text-align: left; }
+.tradeoff-table td { text-align: right; padding: 3px 4px; color: #c4d2ce; border-bottom: 1px solid #22302d; }
+.tradeoff-table tr.active td { background: rgba(134, 215, 174, .1); color: #e3edef; }
+.shadow-note { margin-top: 7px; font-size: 11px; line-height: 1.5; color: #a9c0e8; background: rgba(126, 168, 232, .09); border-left: 2px solid #7ea8e8; padding: 5px 8px; border-radius: 4px; display: flex; align-items: flex-start; gap: 6px; }
+.shadow-note svg { flex-shrink: 0; margin-top: 1px; }
+.shadow-note.muted { color: #8fa8a2; background: rgba(148, 170, 165, .07); border-left-color: #55736a; }
+.thermal-timeline { margin-top: 8px; padding-top: 8px; border-top: 1px solid #30403d; }
+.thermal-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #b0c2bd; }
+.thermal-chart-head span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+.thermal-chart-head svg { color: #8edaaf; }
+.temp-now { font-variant-numeric: tabular-nums; font-size: 11px; }
+.thermal-metrics { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: #aabeba; margin: 4px 0 6px; }
+.thermal-metrics span { display: inline-flex; align-items: center; gap: 4px; }
+.thermal-metrics svg { color: #8edaaf; }
+.thermal-metrics strong { color: #e0eae8; font-variant-numeric: tabular-nums; }
+.damage-meter { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #aabeba; margin-bottom: 6px; }
+.damage-meter meter { flex: 1; margin: 0; height: 9px; }
+.damage-meter span { white-space: nowrap; }
+.damage-meter strong { color: #a3e3c4; }
+.exposure-list { display: grid; gap: 4px; margin-top: 4px; }
+.exposure-row { display: grid; gap: 2px; text-align: left; justify-content: flex-start; min-height: 0; padding: 5px 7px; background: #1c2528; border-color: #30403d; border-left: 2px solid #e99d8e; }
+.exposure-row.selected { border-color: #f08a7a; background: #2a2626; }
+.exposure-time { font-size: 11px; color: #f2b3a6; font-variant-numeric: tabular-nums; }
+.exposure-meta { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #9fb2b0; }
+.exposure-meta svg { color: #a9c0e8; }
+.showcase { margin-top: 14px; }
+.match-banner { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.6; color: #c4d2ce; background: linear-gradient(90deg, rgba(134, 215, 174, .1), rgba(233, 184, 104, .08)); border: 1px solid #3a5148; border-radius: 6px; padding: 9px 12px; margin-bottom: 12px; }
+.match-banner svg { color: #86d7ae; flex-shrink: 0; margin-top: 2px; }
+.match-banner strong { color: #e6f2ec; font-weight: 700; }
+.pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pair-card { border: 1px solid #30403d; border-radius: 7px; background: #141c1e; padding: 12px; min-width: 0; display: grid; gap: 8px; }
+.pair-card.amber { border-top: 2px solid #e9b868; }
+.pair-card.mint { border-top: 2px solid #86d7ae; }
+.pair-card-head { display: flex; align-items: center; gap: 10px; }
+.pair-tag { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; font-weight: 800; font-size: 16px; background: #2b3a36; color: #e3edef; flex-shrink: 0; }
+.pair-card.amber .pair-tag { background: rgba(233, 184, 104, .16); color: #f2c887; }
+.pair-card.mint .pair-tag { background: rgba(134, 215, 174, .16); color: #a3e3c4; }
+.pair-title { display: grid; gap: 2px; min-width: 0; }
+.pair-title strong { font-size: 14px; }
+.pair-title span { font-size: 11px; color: #9fb2b0; line-height: 1.4; }
+.pair-payout { margin-left: auto; display: grid; gap: 1px; text-align: right; flex-shrink: 0; }
+.pair-payout span { font-size: 10px; color: #9fb2b0; }
+.pair-payout strong { font-size: 17px; color: #f2c887; font-variant-numeric: tabular-nums; }
+.pair-plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #1c2528; border: 1px solid #2a3835; border-radius: 5px; padding: 7px 8px; }
+.pair-plan span { display: grid; gap: 1px; font-size: 10px; color: #9fb2b0; min-width: 0; }
+.pair-plan strong { font-size: 12.5px; color: #e3edef; font-variant-numeric: tabular-nums; }
+.pair-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pair-metrics > div { display: grid; gap: 2px; background: #1c2528; border: 1px solid #30403d; border-radius: 5px; padding: 6px 8px; min-width: 0; }
+.pair-metrics span { font-size: 10px; color: #9fb2b0; }
+.pair-metrics strong { font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pair-actions { display: flex; gap: 8px; }
+.pair-actions button { flex: 1; min-height: 36px; font-size: 12.5px; }
+.pair-actions button.primary { flex: 1.2; }
+.delta-block { margin-top: 14px; border-top: 1px solid #30403d; padding-top: 12px; }
+.delta-head { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #d7e4df; margin-bottom: 8px; }
+.delta-head svg { color: #8edaaf; }
+.delta-list { display: grid; gap: 5px; }
+.delta-row { display: flex; align-items: flex-start; gap: 9px; background: #1c2528; border: 1px solid #30403d; border-radius: 5px; padding: 7px 10px; font-size: 12px; line-height: 1.5; }
+.delta-badge { flex-shrink: 0; font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 2px 7px; margin-top: 1px; }
+.delta-badge.shortened, .delta-badge.removed { background: rgba(134, 215, 174, .16); color: #a3e3c4; }
+.delta-badge.extended, .delta-badge.added { background: rgba(233, 157, 142, .16); color: #f2b3a6; }
+.delta-text { color: #c4d2ce; font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) {
+  .pair-grid { grid-template-columns: minmax(0, 1fr); }
+  .thermal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .pair-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair-card-head { flex-wrap: wrap; }
+  .pair-payout { margin-left: 0; text-align: left; }
+}
+

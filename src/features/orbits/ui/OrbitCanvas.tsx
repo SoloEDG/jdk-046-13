@@ -3,6 +3,7 @@ import type { FlightFrame, PortId } from '../../../shared/document';
 import { FIELD_HEIGHT, FIELD_WIDTH, stars } from '../lib/field';
 import { portState } from '../lib/ephemeris';
 import { PORTS } from '../model/ports';
+import { shadowAt, shadowCones } from '../../thermal/lib/environment';
 
 interface Props {
   time: number;
@@ -35,6 +36,22 @@ export function OrbitCanvas({ time, target, ship, trail, forecast }: Props) {
       ctx.stroke();
     }
     ctx.setLineDash([]);
+    // 各星体背阳侧的阴影锥（遮光区域，货温模型据此衰减日照）
+    for (const cone of shadowCones(time)) {
+      ctx.beginPath();
+      cone.polygon.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(96, 138, 214, 0.10)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(126, 168, 232, 0.26)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = '#e8be78';
     ctx.shadowColor = '#e8be78';
     ctx.shadowBlur = 23;
@@ -74,9 +91,21 @@ export function OrbitCanvas({ time, target, ship, trail, forecast }: Props) {
     }
 
     const { x, y } = ship.position;
+    const shipShadow = shadowAt(ship.position, time);
+    if (shipShadow.shadowed) {
+      ctx.beginPath();
+      ctx.arc(x, y, 13, 0, 2 * Math.PI);
+      ctx.strokeStyle = 'rgba(140, 180, 255, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
     ctx.translate(x, y);
     ctx.rotate(Math.atan2(ship.velocity.y, ship.velocity.x));
-    ctx.fillStyle = '#fff3d8';
+    const shipTint = ship.temp === undefined ? '#fff3d8'
+      : ship.temp <= 8 ? '#a8ecc6' : ship.temp <= 12 ? '#e9b868' : '#f08a7a';
+    ctx.fillStyle = shipTint;
+    ctx.shadowColor = shipTint;
+    ctx.shadowBlur = ship.temp !== undefined && ship.temp > 8 ? 8 : 0;
     ctx.beginPath();
     ctx.moveTo(10, 0);
     ctx.lineTo(-6, 5);
@@ -84,6 +113,7 @@ export function OrbitCanvas({ time, target, ship, trail, forecast }: Props) {
     ctx.lineTo(-6, -5);
     ctx.closePath();
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.restore();
   }, [time, target, ship, trail, forecast]);
   return <canvas ref={canvas} width={FIELD_WIDTH * 2} height={FIELD_HEIGHT * 2} role="img" aria-label="实时星图和飞船航迹" />;

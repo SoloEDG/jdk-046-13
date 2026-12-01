@@ -3,7 +3,8 @@ import { add, scale } from '../../../shared/geometry';
 import { HULL_MASS, loadMass, shipMass } from '../../cargo';
 import { portState } from '../../orbits';
 import { settleDock } from '../../orders';
-import { fuelFor, makeBurns } from '../lib/burns';
+import { evaluateThermal, temperatureAt } from '../../thermal/lib/thermal';
+import { fuelFor, buildSchedule } from '../lib/burns';
 import { canDock } from '../lib/capture';
 import { ARRIVAL_TAIL, STEP } from './constants';
 
@@ -17,14 +18,25 @@ interface Input {
 }
 
 export function simulateVoyage({ id, order, plan, cargoIds, time, fuel }: Input): Voyage {
-  const burns = makeBurns(order, plan, time);
+  const mass = shipMass(cargoIds);
+  const schedule = buildSchedule(order, plan, time, mass);
+  const burns = schedule;
   const launch = burns[0].time;
   const limit = launch + plan.coast + ARRIVAL_TAIL;
-  let frame: FlightFrame = { time, ...portState(order.origin, time), fuel, mass: shipMass(cargoIds) };
-  const frames = [frame];
+  let frame: FlightFrame = { time, ...portState(order.origin, time), fuel, mass };
+  const frames: FlightFrame[] = [frame];
   const events: FlightEvent[] = [];
   let result: FlightResult = 'missed';
   let reward = 0;
+
+  // 充能时段事件（充能完成时刻即点火时刻，点火事件本身保留）
+  for (const burn of schedule) {
+    events.push({
+      time: burn.chargeStart,
+      kind: 'charge',
+      label: `充能开始 · ${burn.label}（脉冲 ${burn.pulse.toFixed(0)} / ${burn.chargeDuration.toFixed(1)}t）`,
+    });
+  }
 
   for (let next = time; next <= limit + STEP; ) {
     const dt = next - frame.time;
@@ -41,7 +53,7 @@ export function simulateVoyage({ id, order, plan, cargoIds, time, fuel }: Input)
         break;
       }
       frame = { ...frame, fuel: Math.max(0, frame.fuel - cost), velocity: add(frame.velocity, burn.delta) };
-      events.push({ time: next, kind: burn === burns[0] ? 'launch' : 'burn', label: burn.label });
+      events.push({ time: next, kind: burn === burns[0] ? 'launch' : 'burn', label: `${burn.label} · 充能完成` });
     }
     if (next > launch && canDock(frame, order.target)) {
       ({ result, reward } = settleDock(order, cargoIds, next));
@@ -61,5 +73,26 @@ export function simulateVoyage({ id, order, plan, cargoIds, time, fuel }: Input)
     next = Math.min(next + STEP, upcoming?.time ?? Infinity, limit);
   }
 
-  return { id, origin: order.origin, order, frames, events, result, reward };
+  // 热经历结算：遮光环境 + 充能供电分配 + 货温积分 → 累计危险时间与不可逆损伤
+  const thermal = evaluateThermal({ order, plan, frames, schedule });
+  const thermalFrames = frames.map(point => ({ ...point, temp: temperatureAt(thermal, point.time) }));
+
+  if (result === 'delivered') {
+    if (thermal.ruined) {
+      result = 'damaged';
+      reward = 0;
+    } else {
+      reward = thermal.payout;
+    }
+    const dockEvent = [...events].reverse().find(event => event.kind === 'dock');
+    if (dockEvent) {
+      dockEvent.label = thermal.ruined
+        ? `交会 · 货样报废（损伤 ${thermal.damage.toFixed(0)}%）`
+        : `交会 · 已签收（货损 ${thermal.damage.toFixed(0)}% · 结算 ${reward} CR）`;
+    }
+  }
+
+  events.sort((a, b) => a.time - b.time);
+
+  return { id, origin: order.origin, order, frames: thermalFrames, events, schedule, thermal, result, reward };
 }

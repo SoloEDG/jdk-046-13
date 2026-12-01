@@ -9,11 +9,15 @@ export function sampleVoyage(voyage: Voyage, time: number): FlightFrame {
   if (index === 0 || after.time === time) return after;
   const before = frames[index - 1];
   const fraction = (time - before.time) / (after.time - before.time);
-  return {
+  const sampled: FlightFrame = {
     time,
     position: blend(before.position, after.position, fraction),
     velocity: blend(before.velocity, after.velocity, fraction),
     fuel: mix(before.fuel, after.fuel, fraction),
     mass: mix(before.mass, after.mass, fraction),
   };
+  if (before.temp !== undefined && after.temp !== undefined) {
+    sampled.temp = mix(before.temp, after.temp, fraction);
+  }
+  return sampled;
 }

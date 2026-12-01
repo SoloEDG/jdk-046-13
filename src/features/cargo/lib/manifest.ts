@@ -8,3 +8,14 @@ export function toggleCargo(ids: readonly string[], id: string): readonly string
   if (loadMass(ids) + cargo(id).mass > HOLD_LIMIT) return ids;
   return [...ids, id];
 }
+
+/** 确保订单必需货种已在货舱内（受货舱上限约束），用于一键执行对照航次 */
+export function ensureRequiredCargo(ids: readonly string[], required: readonly string[]): readonly string[] {
+  let next = [...ids];
+  for (const id of required) {
+    if (next.includes(id)) continue;
+    if (loadMass(next) + cargo(id).mass > HOLD_LIMIT) continue;
+    next = [...next, id];
+  }
+  return next;
+}

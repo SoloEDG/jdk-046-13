@@ -1,4 +1,5 @@
 import type { Vec } from './geometry';
+import type { ThermalReport } from '../features/thermal/model/types';
 
 export type PortId = 'dawn' | 'jade' | 'ember';
 
@@ -21,6 +22,8 @@ export interface FlightPlan {
   coast: number;
   correction: Vec;
   guidedBrake: boolean;
+  /** 冷机供电比例 0..1（缺省按 1 全功率制冷）；降低后电能移给脉冲充能 */
+  cooling?: number;
 }
 
 export interface Burn {
@@ -29,21 +32,35 @@ export interface Burn {
   label: string;
 }
 
+/** 点火前的脉冲充能记录：time 即充能完成（瞬时点火）时刻 */
+export interface ScheduledBurn extends Burn {
+  /** 脉冲强度（冲量当量 = |Δv| × 船重） */
+  pulse: number;
+  /** 充能时段起点 */
+  chargeStart: number;
+  /** 充能时段时长 */
+  chargeDuration: number;
+  /** 充能期间冷机供电比例 */
+  cooling: number;
+}
+
 export interface FlightFrame {
   time: number;
   position: Vec;
   velocity: Vec;
   fuel: number;
   mass: number;
+  /** 冷链货温（℃），由热模型回填 */
+  temp?: number;
 }
 
 export interface FlightEvent {
   time: number;
-  kind: 'launch' | 'burn' | 'dock' | 'miss';
+  kind: 'launch' | 'burn' | 'charge' | 'dock' | 'miss';
   label: string;
 }
 
-export type FlightResult = 'delivered' | 'late' | 'missed' | 'outOfFuel' | 'incomplete';
+export type FlightResult = 'delivered' | 'late' | 'missed' | 'outOfFuel' | 'incomplete' | 'damaged';
 
 export interface Voyage {
   id: number;
@@ -51,6 +68,8 @@ export interface Voyage {
   order: ActiveOrder;
   frames: readonly FlightFrame[];
   events: readonly FlightEvent[];
+  schedule?: readonly ScheduledBurn[];
+  thermal?: ThermalReport;
   result: FlightResult;
   reward: number;
 }

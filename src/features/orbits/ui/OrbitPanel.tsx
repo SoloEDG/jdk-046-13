@@ -14,6 +14,7 @@ export function OrbitPanel({ mode, ...scene }: Props) {
     </div>
     <div className="legend">
       {PORTS.map(item => <span key={item.id}><i style={{ background: item.color }} />{item.name}</span>)}
+      <span><i className="legend-shadow" />星体阴影</span>
       <span className="legend-trail"><i />{scene.forecast ? '计划航迹' : '实际航迹'}</span>
     </div>
   </section>;

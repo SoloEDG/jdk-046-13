@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Contract, FlightPlan, Voyage } from '../shared/document';
-import { shipMass } from '../features/cargo';
+import { ensureRequiredCargo, shipMass } from '../features/cargo';
 import { choosePlan, simulateVoyage } from '../features/maneuvers';
+import { CONTRACTS, acceptOrder } from '../features/orders';
 import { endTime, playbackTime, startTime } from '../features/replay';
 import { bookOrder, changeCargo, dockAndSettle, initialSession, refuel } from './operations';
 
@@ -79,6 +80,27 @@ export function useFreight() {
       seek(null);
       setClock(startTime(forecast));
       setFlight(forecast);
+    },
+    launchPlan: (plan: FlightPlan) => {
+      if (flight) return;
+      // 对照航次按钮可在未接单时直接启动：若停泊在曙光港，自动接下翡翠医疗补给首航单
+      let order = session.order;
+      let baseSession = session;
+      if (!order) {
+        const med = CONTRACTS.find(contract => contract.id === 'med');
+        if (!med || session.ship.port !== med.origin) return;
+        order = acceptOrder(med, session.time);
+        baseSession = { ...session, order };
+      }
+      const cargoIds = ensureRequiredCargo(session.cargoIds, order.cargoIds);
+      const voyage = simulateVoyage({
+        id: session.voyages + 1, order, plan, cargoIds,
+        time: session.time, fuel: session.ship.fuel,
+      });
+      seek(null);
+      setSession({ ...baseSession, plan, cargoIds });
+      setClock(startTime(voyage));
+      setFlight(voyage);
     },
     seek,
     play: () => {
